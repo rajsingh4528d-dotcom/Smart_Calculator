@@ -7,6 +7,24 @@ st.set_page_config(
     layout="centered"
 )
 
+# Mobile pe 4-column grid fix
+st.markdown("""
+<style>
+div[data-testid="stHorizontalBlock"] {
+    gap: 4px !important;
+}
+div[data-testid="column"] {
+    min-width: 0 !important;
+    flex: 1 1 0% !important;
+}
+div[data-testid="column"] button {
+    padding: 6px 0 !important;
+    font-size: 15px !important;
+    min-height: 45px !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 col1, col2 = st.columns([1, 3])
 with col1:
     st.image("logo.svg", width=90)
