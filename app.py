@@ -7,20 +7,25 @@ st.set_page_config(
     layout="centered"
 )
 
-# Mobile pe 4-column grid fix
+# Mobile pe 4-column grid fix (strong CSS)
 st.markdown("""
 <style>
-div[data-testid="stHorizontalBlock"] {
-    gap: 4px !important;
+[data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
 }
-div[data-testid="column"] {
-    min-width: 0 !important;
+[data-testid="column"] {
     flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: auto !important;
 }
-div[data-testid="column"] button {
-    padding: 6px 0 !important;
-    font-size: 15px !important;
-    min-height: 45px !important;
+[data-testid="column"] button {
+    padding: 4px 0 !important;
+    font-size: 14px !important;
+    min-height: 42px !important;
+    width: 100% !important;
 }
 </style>
 """, unsafe_allow_html=True)
