@@ -7,29 +7,50 @@ st.set_page_config(
     layout="centered"
 )
 
-# Mobile pe 4-column grid fix (strong CSS)
+# Mobile pe force 4-column grid
 st.markdown("""
 <style>
-[data-testid="stHorizontalBlock"] {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    gap: 3px !important;
+.calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
 }
-[data-testid="column"] {
-    flex: 1 1 0% !important;
-    min-width: 0 !important;
-    width: auto !important;
+.calc-btn {
+    background-color: #262730;
+    color: #ffffff;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 14px 0;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+    user-select: none;
 }
-[data-testid="column"] button {
-    padding: 4px 0 !important;
-    font-size: 14px !important;
-    min-height: 42px !important;
-    width: 100% !important;
+.calc-btn:active {
+    background-color: #444;
+}
+.calc-btn.primary {
+    background-color: #ff4b4b;
+    border-color: #ff4b4b;
+}
+.display-box {
+    background-color: #1e1e1e;
+    color: #00ff99;
+    padding: 20px;
+    border-radius: 12px;
+    font-size: 28px;
+    text-align: right;
+    min-height: 60px;
+    word-wrap: break-word;
+    margin-bottom: 10px;
 }
 </style>
 """, unsafe_allow_html=True)
 
+# Header
 col1, col2 = st.columns([1, 3])
 with col1:
     st.image("logo.svg", width=90)
@@ -37,21 +58,52 @@ with col2:
     st.title("Smart Calculator")
     st.caption("Simple, fast & mobile-friendly calculator")
 
+# Session state
 if "history" not in st.session_state:
     st.session_state.history = []
 
 if "expr" not in st.session_state:
     st.session_state.expr = ""
 
-def press(val):
-    st.session_state.expr += str(val)
+# Display
+st.markdown(
+    f"<div class='display-box'>{st.session_state.expr if st.session_state.expr else '0'}</div>",
+    unsafe_allow_html=True
+)
 
-def clear():
-    st.session_state.expr = ""
+# Buttons grid (HTML + Streamlit buttons mix)
+buttons = [
+    ["C", "⌫", "√", "÷"],
+    ["7", "8", "9", "×"],
+    ["4", "5", "6", "-"],
+    ["1", "2", "3", "+"],
+    ["0", ".", "%", "="]
+]
 
-def backspace():
-    st.session_state.expr = st.session_state.expr[:-1]
+# CSS grid wrapper start
+st.markdown('<div class="calc-grid">', unsafe_allow_html=True)
 
+for row in buttons:
+    cols = st.columns(4)
+    for col, btn in zip(cols, row):
+        with col:
+            if btn == "C":
+                st.button(btn, on_click=lambda: st.session_state.update(expr=""), use_container_width=True, key=f"btn_{btn}_{id(row)}")
+            elif btn == "⌫":
+                st.button(btn, on_click=lambda: st.session_state.update(expr=st.session_state.expr[:-1]), use_container_width=True, key=f"btn_{btn}_{id(row)}")
+            elif btn == "=":
+                st.button(btn, on_click=lambda: evaluate(), use_container_width=True, type="primary", key=f"btn_{btn}_{id(row)}")
+            else:
+                if btn == "√":
+                    st.button(btn, on_click=lambda: st.session_state.update(expr=st.session_state.expr + "√("), use_container_width=True, key=f"btn_{btn}_{id(row)}")
+                elif btn == "%":
+                    st.button(btn, on_click=lambda: st.session_state.update(expr=st.session_state.expr + "/100"), use_container_width=True, key=f"btn_{btn}_{id(row)}")
+                else:
+                    st.button(btn, on_click=lambda b=btn: st.session_state.update(expr=st.session_state.expr + b), use_container_width=True, key=f"btn_{btn}_{id(row)}")
+
+st.markdown('</div>', unsafe_allow_html=True)
+
+# Evaluate function
 def evaluate():
     try:
         expr = st.session_state.expr.replace("×", "*").replace("÷", "/").replace("√", "math.sqrt")
@@ -61,41 +113,7 @@ def evaluate():
     except Exception:
         st.session_state.expr = "Error"
 
-st.markdown(
-    f"<div style='background:#1e1e1e;color:#00ff99;padding:20px;border-radius:12px;"
-    f"font-size:28px;text-align:right;min-height:60px;word-wrap:break-word;'>"
-    f"{st.session_state.expr if st.session_state.expr else '0'}</div>",
-    unsafe_allow_html=True
-)
-
-st.write("")
-
-buttons = [
-    ["C", "⌫", "√", "÷"],
-    ["7", "8", "9", "×"],
-    ["4", "5", "6", "-"],
-    ["1", "2", "3", "+"],
-    ["0", ".", "%", "="]
-]
-
-for row in buttons:
-    cols = st.columns(4)
-    for col, btn in zip(cols, row):
-        with col:
-            if btn == "C":
-                st.button(btn, on_click=clear, use_container_width=True)
-            elif btn == "⌫":
-                st.button(btn, on_click=backspace, use_container_width=True)
-            elif btn == "=":
-                st.button(btn, on_click=evaluate, use_container_width=True, type="primary")
-            else:
-                if btn == "√":
-                    st.button(btn, on_click=press, args=("√(",), use_container_width=True)
-                elif btn == "%":
-                    st.button(btn, on_click=press, args=("/100",), use_container_width=True)
-                else:
-                    st.button(btn, on_click=press, args=(btn,), use_container_width=True)
-
+# History
 st.divider()
 col1, col2 = st.columns([3, 1])
 with col1:
