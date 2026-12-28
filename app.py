@@ -7,10 +7,14 @@ st.set_page_config(
     layout="centered"
 )
 
-# Manifest link for custom home screen icon
 st.markdown('<link rel="manifest" href="manifest.json">', unsafe_allow_html=True)
 
-# Header with logo
+st.markdown("""
+<style>
+footer {visibility: hidden;}
+</style>
+""", unsafe_allow_html=True)
+
 col1, col2 = st.columns([1, 3])
 with col1:
     st.image("logo.svg", width=90)
