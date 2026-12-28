@@ -3,11 +3,12 @@ import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Smart Calculator",
-    page_icon="logo.svg",
+    page_icon="logo.png",
     layout="centered"
 )
 
-st.markdown('<link rel="manifest" href="https://smart-calculator-mobile.streamlit.app/manifest.json">', unsafe_allow_html=True)
+# Manifest link for custom home screen icon
+st.markdown('<link rel="manifest" href="manifest.json">', unsafe_allow_html=True)
 
 # Header with logo
 col1, col2 = st.columns([1, 3])
