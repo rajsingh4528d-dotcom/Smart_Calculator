@@ -1,0 +1,15 @@
+{
+  "name": "Smart Calculator",
+  "short_name": "Calculator",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e1117",
+  "theme_color": "#00c6ff",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
