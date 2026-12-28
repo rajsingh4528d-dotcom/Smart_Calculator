@@ -1,38 +1,13 @@
 import streamlit as st
-import math
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Smart Calculator",
     page_icon="logo.svg",
-    layout="wide"   # ← Ye change hai! centered se wide kiya
+    layout="centered"
 )
 
-# Force mobile 4-column grid
-st.markdown("""
-<style>
-/* Har jagah 4 columns force karo */
-div[data-testid="stHorizontalBlock"] {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    gap: 4px !important;
-    width: 100% !important;
-}
-div[data-testid="column"] {
-    flex: 1 1 0% !important;
-    min-width: 0 !important;
-    max-width: 25% !important;
-    width: 25% !important;
-}
-div[data-testid="column"] button {
-    padding: 6px 0 !important;
-    font-size: 14px !important;
-    min-height: 45px !important;
-    width: 100% !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
+# Header with logo
 col1, col2 = st.columns([1, 3])
 with col1:
     st.image("logo.svg", width=90)
@@ -40,74 +15,133 @@ with col2:
     st.title("Smart Calculator")
     st.caption("Simple, fast & mobile-friendly calculator")
 
-if "history" not in st.session_state:
-    st.session_state.history = []
-if "expr" not in st.session_state:
-    st.session_state.expr = ""
+calc_html = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: transparent;
+    color: #fff;
+    padding: 4px;
+  }
+  .display {
+    background: #1e1e1e;
+    color: #00ff99;
+    padding: 18px;
+    border-radius: 12px;
+    font-size: 26px;
+    text-align: right;
+    min-height: 60px;
+    word-wrap: break-word;
+    margin-bottom: 10px;
+    font-family: monospace;
+    border: 1px solid #333;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .btn {
+    background: #262730;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 10px;
+    padding: 16px 0;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .btn:active { background: #555; }
+  .btn.primary {
+    background: #ff4b4b;
+    border-color: #ff4b4b;
+  }
+  .btn.primary:active { background: #d93b3b; }
+  .history {
+    margin-top: 16px;
+    font-size: 13px;
+    color: #aaa;
+    font-family: monospace;
+  }
+  .history h4 {
+    color: #fff;
+    margin-bottom: 6px;
+    font-family: 'Segoe UI', sans-serif;
+  }
+</style>
+</head>
+<body>
+  <div class="display" id="display">0</div>
+  <div class="grid" id="grid"></div>
+  <div class="history" id="history"></div>
 
-def press(val):
-    st.session_state.expr += str(val)
+<script>
+  const grid = document.getElementById('grid');
+  const display = document.getElementById('display');
+  const historyDiv = document.getElementById('history');
+  const buttons = [
+    'C','⌫','√','÷',
+    '7','8','9','×',
+    '4','5','6','-',
+    '1','2','3','+',
+    '0','.','%','='
+  ];
+  let expr = '';
+  let history = [];
 
-def clear():
-    st.session_state.expr = ""
+  buttons.forEach(b => {
+    const btn = document.createElement('div');
+    btn.className = 'btn' + (b === '=' ? ' primary' : '');
+    btn.textContent = b;
+    btn.onclick = () => handleClick(b);
+    grid.appendChild(btn);
+  });
 
-def backspace():
-    st.session_state.expr = st.session_state.expr[:-1]
+  function handleClick(b) {
+    if (b === 'C') expr = '';
+    else if (b === '⌫') expr = expr.slice(0, -1);
+    else if (b === '=') evaluate();
+    else if (b === '√') expr += '√(';
+    else if (b === '%') expr += '/100';
+    else expr += b;
+    updateDisplay();
+  }
 
-def evaluate():
-    try:
-        expr = st.session_state.expr.replace("×", "*").replace("÷", "/").replace("√", "math.sqrt")
-        result = eval(expr, {"math": math, "__builtins__": {}})
-        st.session_state.history.insert(0, f"{st.session_state.expr} = {result}")
-        st.session_state.expr = str(result)
-    except Exception:
-        st.session_state.expr = "Error"
+  function evaluate() {
+    try {
+      let e = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/√/g, 'Math.sqrt');
+      let result = eval(e);
+      history.unshift(expr + ' = ' + result);
+      expr = String(result);
+      updateHistory();
+    } catch (err) {
+      expr = 'Error';
+    }
+  }
 
-st.markdown(
-    f"<div style='background:#1e1e1e;color:#00ff99;padding:20px;border-radius:12px;"
-    f"font-size:28px;text-align:right;min-height:60px;word-wrap:break-word;'>"
-    f"{st.session_state.expr if st.session_state.expr else '0'}</div>",
-    unsafe_allow_html=True
-)
+  function updateDisplay() {
+    display.textContent = expr || '0';
+  }
 
-st.write("")
+  function updateHistory() {
+    if (history.length === 0) {
+      historyDiv.innerHTML = '';
+      return;
+    }
+    historyDiv.innerHTML = '<h4>🕘 History</h4>' +
+      history.slice(0, 5).map(h => '<div>' + h + '</div>').join('');
+  }
+</script>
+</body>
+</html>
+"""
 
-buttons = [
-    ["C", "⌫", "√", "÷"],
-    ["7", "8", "9", "×"],
-    ["4", "5", "6", "-"],
-    ["1", "2", "3", "+"],
-    ["0", ".", "%", "="]
-]
-
-for row in buttons:
-    cols = st.columns([1, 1, 1, 1])  # ← explicit 4 equal columns
-    for col, btn in zip(cols, row):
-        with col:
-            if btn == "C":
-                st.button(btn, on_click=clear, use_container_width=True)
-            elif btn == "⌫":
-                st.button(btn, on_click=backspace, use_container_width=True)
-            elif btn == "=":
-                st.button(btn, on_click=evaluate, use_container_width=True, type="primary")
-            else:
-                if btn == "√":
-                    st.button(btn, on_click=press, args=("√(",), use_container_width=True)
-                elif btn == "%":
-                    st.button(btn, on_click=press, args=("/100",), use_container_width=True)
-                else:
-                    st.button(btn, on_click=press, args=(btn,), use_container_width=True)
-
-st.divider()
-col1, col2 = st.columns([3, 1])
-with col1:
-    st.markdown("### 🕘 History")
-with col2:
-    if st.button("Clear", use_container_width=True):
-        st.session_state.history = []
-
-if st.session_state.history:
-    for h in st.session_state.history:
-        st.code(h, language="text")
-else:
-    st.caption("No calculations yet.")
+components.html(calc_html, height=620, scrolling=False)
